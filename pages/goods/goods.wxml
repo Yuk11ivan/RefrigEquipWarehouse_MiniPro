@@ -1,0 +1,303 @@
+<view class="container">
+  <!-- 顶部操作栏 -->
+  <view class="top-actions">
+    <t-button theme="warning" size="small" bindtap="initCategories">
+      初始化分类
+    </t-button>
+    <t-button theme="danger" size="small" bindtap="clearAllData">
+      清空数据
+    </t-button>
+    <t-button theme="success" size="small" bindtap="initAllData">
+      初始化数据
+    </t-button>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <t-search
+      placeholder="搜索货物名称或规格"
+      value="{{ keyword }}"
+      bind:change="handleSearchChange"
+      bind:submit="handleSearchSubmit"
+    />
+  </view>
+
+  <!-- 设备种类筛选 -->
+  <view class="filter-bar">
+    <view class="picker-value" bindtap="showCategoryPicker">
+      {{ getSelectedCategoryName(selectedCategoryId, categoryList, categoryIndex) }}
+      <text class="picker-icon">▼</text>
+    </view>
+  </view>
+
+<!-- 品类选择器弹窗 -->
+<t-picker
+  value="{{ categoryPickerValue }}"
+  visible="{{ categoryPickerVisible }}"
+  keys="{{ { label: 'name', value: '_id' } }}"
+  title="选择品类"
+  bind:confirm="handleCategoryConfirm"
+  bind:cancel="handleCategoryPickerClose"
+>
+  <t-picker-item options="{{ categoryList }}" />
+</t-picker>
+
+  <!-- 货物列表 -->
+  <view class="goods-list">
+    <view
+      class="list-item"
+      wx:for="{{ goodsList }}"
+      wx:key="goodsId"
+    >
+      <view class="list-item-content">
+        <view class="list-item-title">{{ item.name }}</view>
+        <view class="list-item-subtitle">编号: {{ item.goodsId }}</view>
+        <view class="list-item-subtitle">规格: {{ item.spec || '-' }}</view>
+        <view class="list-item-subtitle" wx:if="{{ item.categoryId }}">
+          分类: {{ item.categoryName || '-' }}
+        </view>
+      </view>
+      <view class="list-item-right">
+        <view class="list-item-value">{{ item.stock }}</view>
+        <text class="list-item-unit">{{ item.unit }}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{ !goodsList || goodsList.length === 0 }}" class="empty-container">
+      <t-empty description="暂无货物数据" />
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view wx:if="{{ hasMore }}" class="load-more" bindtap="loadMore">
+    <text>加载更多</text>
+  </view>
+</view>
+
+<!-- 浮动按钮 -->
+<view class="fab-group">
+  <view class="fab fab-info" bindtap="checkData">
+    <t-icon name="check-circle" size="48rpx" color="#FFFFFF" />
+  </view>
+  <view class="fab fab-secondary" bindtap="showCategoryManageDialog">
+    <t-icon name="manage" size="48rpx" color="#FFFFFF" />
+  </view>
+  <view class="fab fab-primary" bindtap="showAddDialog">
+    <t-icon name="add" size="56rpx" color="#FFFFFF" />
+  </view>
+</view>
+
+<!-- 新增/编辑货物全屏页面 -->
+<view wx:if="{{ dialogVisible }}" class="fullscreen-form">
+  <view class="fullscreen-form-header">
+    <view class="header-title">{{ isEdit ? '编辑货物' : '新增货物' }}</view>
+    <view class="header-actions">
+      <t-button size="small" variant="outline" bindtap="handleDialogCancel">取消</t-button>
+      <t-button size="small" theme="primary" bindtap="handleDialogConfirm">确定</t-button>
+    </view>
+  </view>
+  <scroll-view class="fullscreen-form-content" scroll-y>
+    <view class="form-item">
+      <view class="form-label required">设备种类</view>
+      <view wx:if="{{ categoryList.length > 0 }}" class="picker-value" bindtap="showFormCategoryPicker">
+        {{ formData.categoryIndex >= 0 ? categoryList[formData.categoryIndex].name : '请选择设备种类' }}
+        <text class="picker-icon">▼</text>
+      </view>
+      <view wx:else class="picker-disabled">
+        暂无设备种类，请先添加
+      </view>
+    </view>
+    <view class="form-item">
+      <view class="form-label required">货物名称</view>
+      <t-input
+        placeholder="请输入货物名称"
+        value="{{ formData.name }}"
+        bind:blur="handleNameChange"
+      />
+    </view>
+    <view class="form-item">
+      <view class="form-label">规格</view>
+      <t-input
+        placeholder="请输入规格，如220V/50Hz"
+        value="{{ formData.spec }}"
+        bind:blur="handleSpecChange"
+      />
+    </view>
+    <view class="form-item">
+      <view class="form-label required">计量单位</view>
+      <t-input
+        placeholder="请输入计量单位，如个"
+        value="{{ formData.unit }}"
+        bind:blur="handleUnitChange"
+      />
+    </view>
+    <view wx:if="{{ !isEdit }}" class="form-item">
+      <view class="form-label">初始库存</view>
+      <t-stepper
+        value="{{ formData.stock }}"
+        min="0"
+        bind:change="handleStockChange"
+      />
+    </view>
+  </scroll-view>
+</view>
+
+<!-- 表单设备种类选择器弹窗 -->
+<t-picker
+  wx:if="{{ categoryList.length > 0 }}"
+  value="{{ formCategoryPickerValue }}"
+  visible="{{ formCategoryPickerVisible }}"
+  keys="{{ { label: 'name', value: 'name' } }}"
+  title="选择设备种类"
+  bind:confirm="handleFormCategoryConfirm"
+  bind:cancel="handleFormCategoryPickerClose"
+>
+  <t-picker-item options="{{ categoryList }}" />
+</t-picker>
+
+<!-- 品类管理抽屉 -->
+<t-drawer
+  visible="{{ categoryDrawerVisible }}"
+  title="品类管理"
+  placement="right"
+  bind:close="handleCategoryDrawerClose"
+>
+  <scroll-view class="category-manage-scroll" scroll-y>
+    <view class="category-manage">
+      <view
+        class="category-manage-item {{ getCategoryClass(item.level) }}"
+        wx:for="{{ categoryList }}"
+        wx:key="_id"
+        wx:for-item="categoryItem"
+      >
+        <view class="category-manage-content">
+          <view class="category-manage-header">
+            <text class="category-manage-name">{{ categoryItem.name }}</text>
+            <text wx:if="{{ isChildCategory(categoryItem) }}" class="category-manage-parent">
+              {{ getParentName(categoryItem, categoryList) }}
+            </text>
+          </view>
+          <view class="category-manage-desc">{{ categoryItem.description || '暂无描述' }}</view>
+        </view>
+        <view class="category-manage-actions">
+          <t-icon
+            name="edit"
+            size="40rpx"
+            color="#1E40AF"
+            bindtap="showEditCategoryDialog"
+            data-category="{{ categoryItem }}"
+            data-id="{{ categoryItem._id }}"
+          />
+          <t-icon
+            name="delete"
+            size="40rpx"
+            color="#DC2626"
+            style="margin-left: 16rpx"
+            bindtap="handleDeleteCategory"
+            data-category="{{ categoryItem }}"
+          />
+        </view>
+      </view>
+
+      <view wx:if="{{ !categoryList || categoryList.length === 0 }}" class="empty-container">
+        <t-empty description="暂无品类数据" />
+      </view>
+
+      <view class="category-manage-footer">
+        <t-button
+          theme="primary"
+          size="large"
+          bindtap="showAddCategoryDialog"
+        >
+          新增品类
+        </t-button>
+      </view>
+
+      <!-- 数据管理区域 -->
+      <view class="data-manage-section">
+        <view class="section-title">数据管理</view>
+        <view class="data-manage-buttons">
+          <t-button
+            theme="danger"
+            size="medium"
+            bindtap="clearAllData"
+          >
+            清空数据
+          </t-button>
+          <t-button
+            theme="success"
+            size="medium"
+            bindtap="initAllData"
+          >
+            初始化数据
+          </t-button>
+        </view>
+        <view class="section-hint">
+          清空数据将删除所有设备，初始化数据将重新添加标准设备列表
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</t-drawer>
+
+<!-- 新增/编辑品类弹窗 -->
+<t-dialog
+  visible="{{ categoryDialogVisible }}"
+  title="{{ currentCategoryId ? '编辑品类' : '新增品类' }}"
+  content=""
+  confirm-btn="确定"
+  cancel-btn="取消"
+  bind:confirm="handleCategoryConfirm"
+  bind:cancel="handleCategoryDialogCancel"
+>
+  <view slot="content" class="dialog-content">
+    <view class="form-item">
+      <view class="form-label">所属系统分类</view>
+      <view wx:if="{{ systemCategoryList.length > 0 }}" class="picker-value" bindtap="showParentCategoryPicker">
+        {{ getParentCategoryName(categoryFormData.parentId, systemCategoryList) }}
+        <text class="picker-icon">▼</text>
+      </view>
+      <view wx:else class="picker-disabled">
+        暂无系统分类
+      </view>
+    </view>
+    <view class="form-item">
+      <view class="form-label required">品类名称</view>
+      <t-input
+        placeholder="请输入品类名称，如风叶、风机等"
+        value="{{ categoryFormData.name }}"
+        bind:blur="handleCategoryNameChange"
+      />
+    </view>
+    <view class="form-item">
+      <view class="form-label">品类描述</view>
+      <t-textarea
+        placeholder="请输入品类描述，如用于送风系统的风叶组件"
+        value="{{ categoryFormData.description }}"
+        bind:blur="handleCategoryDescChange"
+        maxlength="200"
+      />
+    </view>
+    <view class="form-item">
+      <view class="form-label">排序</view>
+      <t-stepper
+        value="{{ categoryFormData.order }}"
+        min="1"
+        bind:change="handleCategoryOrderChange"
+      />
+    </view>
+  </view>
+
+<!-- 父分类选择器弹窗 -->
+<t-picker
+  value="{{ parentCategoryPickerValue }}"
+  visible="{{ parentCategoryPickerVisible }}"
+  keys="{{ { label: 'name', value: '_id' } }}"
+  title="选择系统分类"
+  bind:confirm="handleParentCategoryConfirm"
+  bind:cancel="handleParentCategoryPickerClose"
+>
+  <t-picker-item options="{{ systemCategoryList }}" />
+</t-picker>
+</t-dialog>
+

@@ -1,0 +1,110 @@
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="avatar-placeholder">
+      <image class="avatar-image" src="/assets/icons/avatar-placeholder.png" mode="aspectFit" />
+    </view>
+    <view class="user-info">
+      <view class="user-name">宇酱</view>
+      <view class="user-role">仓库管理员</view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-card">
+    <view class="stats-item">
+      <view class="stats-value">{{ stats.totalGoodsCount || 0 }}</view>
+      <view class="stats-label">货物种类</view>
+    </view>
+    <view class="stats-divider"></view>
+    <view class="stats-item">
+      <view class="stats-value">{{ stats.totalStock || 0 }}</view>
+      <view class="stats-label">总库存</view>
+    </view>
+    <view class="stats-divider"></view>
+    <view class="stats-item">
+      <view class="stats-value">{{ stats.todayRecords || 0 }}</view>
+      <view class="stats-label">今日操作</view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-list">
+    <view class="menu-item" bindtap="navigateToStatistics">
+      <view class="menu-item-left">
+        <image class="menu-icon-placeholder" src="/assets/icons/statistics-placeholder.png" mode="aspectFit" />
+        <text>库存统计</text>
+      </view>
+      <t-icon name="chevron-right" size="32rpx" color="#999" />
+    </view>
+
+    <view class="menu-item" bindtap="navigateToGoods">
+      <view class="menu-item-left">
+        <image class="menu-icon-placeholder" src="/assets/icons/goods-placeholder.png" mode="aspectFit" />
+        <text>货物管理</text>
+      </view>
+      <t-icon name="chevron-right" size="32rpx" color="#999" />
+    </view>
+
+    <view class="menu-item" bindtap="navigateToInStock">
+      <view class="menu-item-left">
+        <image class="menu-icon-placeholder" src="/assets/icons/instock-placeholder.png" mode="aspectFit" />
+        <text>入库记录</text>
+      </view>
+      <t-icon name="chevron-right" size="32rpx" color="#999" />
+    </view>
+
+    <view class="menu-item" bindtap="navigateToOutStock">
+      <view class="menu-item-left">
+        <image class="menu-icon-placeholder" src="/assets/icons/outstock-placeholder.png" mode="aspectFit" />
+        <text>出库记录</text>
+      </view>
+      <t-icon name="chevron-right" size="32rpx" color="#999" />
+    </view>
+  </view>
+
+  <!-- 其他菜单 -->
+  <view class="menu-list">
+    <view class="menu-item" bindtap="handleInitCategories">
+      <view class="menu-item-left">
+        <t-icon name="setting" size="44rpx" color="#666666" />
+        <text>初始化设备种类</text>
+      </view>
+      <t-icon name="chevron-right" size="32rpx" color="#999" />
+    </view>
+
+    <view class="menu-item">
+      <view class="menu-item-left">
+        <t-icon name="info-circle" size="44rpx" color="#666666" />
+        <text>关于我们</text>
+      </view>
+      <t-icon name="chevron-right" size="32rpx" color="#999" />
+    </view>
+
+    <view class="menu-item">
+      <view class="menu-item-left">
+        <t-icon name="help" size="44rpx" color="#666666" />
+        <text>帮助与反馈</text>
+      </view>
+      <t-icon name="chevron-right" size="32rpx" color="#999" />
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-btn">
+    <t-button 
+      theme="danger" 
+      variant="outline" 
+      size="large" 
+      block 
+      bindtap="handleLogout"
+    >
+      退出登录
+    </t-button>
+  </view>
+
+  <!-- 版本信息 -->
+  <view class="version-info">
+    <text>版本 v1.0.0</text>
+  </view>
+</view>

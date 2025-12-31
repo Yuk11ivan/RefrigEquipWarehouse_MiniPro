@@ -1,0 +1,267 @@
+<view class="container">
+  <!-- 标签导航 -->
+  <view class="tab-bar">
+    <view
+      class="tab-item {{ currentTab === 'overview' ? 'active' : '' }}"
+      bindtap="handleTabChange"
+      data-tab="overview"
+    >
+      总览
+    </view>
+    <view
+      class="tab-item {{ currentTab === 'level1' ? 'active' : '' }}"
+      bindtap="handleTabChange"
+      data-tab="level1"
+    >
+      一级分类
+    </view>
+    <view
+      class="tab-item {{ currentTab === 'level2' ? 'active' : '' }}"
+      bindtap="handleTabChange"
+      data-tab="level2"
+    >
+      设备品类
+    </view>
+    <view
+      class="tab-item {{ currentTab === 'ranking' ? 'active' : '' }}"
+      bindtap="handleTabChange"
+      data-tab="ranking"
+    >
+      排行榜
+    </view>
+  </view>
+
+  <!-- 总览标签页 -->
+  <view class="tab-content" wx:if="{{ currentTab === 'overview' }}">
+    <!-- 统计概览 -->
+    <view class="stats-summary">
+      <view class="stat-card">
+        <view class="stat-card-title">总库存</view>
+        <view class="stat-card-value">{{ totalStock }}</view>
+        <view class="stat-card-unit">件</view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-card-title">货物种类</view>
+        <view class="stat-card-value">{{ totalGoodsCount }}</view>
+        <view class="stat-card-unit">种</view>
+      </view>
+    </view>
+
+    <!-- 筛选器 -->
+    <view class="filter-bar">
+      <view
+        class="filter-item {{ currentFilter === 'all' ? 'active' : '' }}"
+        bindtap="handleFilterChange"
+        data-filter="all"
+      >
+        全部分类
+      </view>
+      <view
+        wx:for="{{ systemCategoryList }}"
+        wx:key="_id"
+        class="filter-item {{ currentFilter === item._id ? 'active' : '' }}"
+        bindtap="handleFilterChange"
+        data-filter="{{ item._id }}"
+      >
+        {{ item.name }}
+      </view>
+    </view>
+
+    <!-- 图表展示 -->
+    <view class="chart-section">
+      <view class="chart-card">
+        <view class="chart-title">库存占比（一级分类 - 饼图）</view>
+        <view class="chart-container">
+          <canvas
+            id="overviewPieChart"
+            canvas-id="overviewPieChart"
+            type="2d"
+            class="chart-canvas"
+          ></canvas>
+          <view wx:if="{{ pieData.length === 0 }}" class="empty-chart">
+            <text>暂无数据</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="chart-card">
+        <view class="chart-title">库存对比（一级分类 - 柱状图）</view>
+        <view class="chart-container">
+          <canvas
+            id="overviewBarChart"
+            canvas-id="overviewBarChart"
+            type="2d"
+            class="chart-canvas"
+          ></canvas>
+          <view wx:if="{{ barData.length === 0 }}" class="empty-chart">
+            <text>暂无数据</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 一级分类标签页 -->
+  <view class="tab-content" wx:if="{{ currentTab === 'level1' }}">
+    <!-- 筛选器 -->
+    <view class="filter-bar">
+      <view
+        class="filter-item {{ currentFilter === 'all' ? 'active' : '' }}"
+        bindtap="handleFilterChange"
+        data-filter="all"
+      >
+        全部分类
+      </view>
+      <view
+        wx:for="{{ systemCategoryList }}"
+        wx:key="_id"
+        class="filter-item {{ currentFilter === item._id ? 'active' : '' }}"
+        bindtap="handleFilterChange"
+        data-filter="{{ item._id }}"
+      >
+        {{ item.name }}
+      </view>
+    </view>
+
+    <!-- 图表展示 -->
+    <view class="chart-section">
+      <view class="chart-card">
+        <view class="chart-title">库存占比（一级分类 - 饼图）</view>
+        <view class="chart-container">
+          <canvas
+            id="level1PieChart"
+            canvas-id="level1PieChart"
+            type="2d"
+            class="chart-canvas"
+          ></canvas>
+          <view wx:if="{{ pieData.length === 0 }}" class="empty-chart">
+            <text>暂无数据</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="chart-card">
+        <view class="chart-title">库存对比（一级分类 - 柱状图）</view>
+        <view class="chart-container">
+          <canvas
+            id="level1BarChart"
+            canvas-id="level1BarChart"
+            type="2d"
+            class="chart-canvas"
+          ></canvas>
+          <view wx:if="{{ barData.length === 0 }}" class="empty-chart">
+            <text>暂无数据</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 设备品类（二级分类）标签页 -->
+  <view class="tab-content" wx:if="{{ currentTab === 'level2' }}">
+    <!-- 筛选提示 -->
+    <view class="filter-hint">
+      <text>按一级分类筛选设备品类</text>
+    </view>
+
+    <!-- 筛选器 -->
+    <view class="filter-bar">
+      <view
+        class="filter-item {{ currentFilter === 'all' ? 'active' : '' }}"
+        bindtap="handleFilterChange"
+        data-filter="all"
+      >
+        全部分类
+      </view>
+      <view
+        wx:for="{{ systemCategoryList }}"
+        wx:key="_id"
+        class="filter-item {{ currentFilter === item._id ? 'active' : '' }}"
+        bindtap="handleFilterChange"
+        data-filter="{{ item._id }}"
+      >
+        {{ item.name }}
+      </view>
+    </view>
+
+    <!-- 图表展示 -->
+    <view class="chart-section">
+      <view class="chart-card">
+        <view class="chart-title">设备品类库存占比（二级分类 - 饼图）</view>
+        <view class="chart-container">
+          <canvas
+            id="subCategoryPieChart"
+            canvas-id="subCategoryPieChart"
+            type="2d"
+            class="chart-canvas"
+          ></canvas>
+          <view wx:if="{{ subCategoryPieData.length === 0 }}" class="empty-chart">
+            <text>{{ currentFilter === 'all' ? '暂无数据' : '该分类下暂无设备品类数据' }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="chart-card">
+        <view class="chart-title">设备品类库存对比（二级分类 - 柱状图）</view>
+        <view class="chart-container">
+          <canvas
+            id="subCategoryBarChart"
+            canvas-id="subCategoryBarChart"
+            type="2d"
+            class="chart-canvas"
+          ></canvas>
+          <view wx:if="{{ subCategoryBarData.length === 0 }}" class="empty-chart">
+            <text>{{ currentFilter === 'all' ? '暂无数据' : '该分类下暂无设备品类数据' }}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 排行榜标签页 -->
+  <view class="tab-content" wx:if="{{ currentTab === 'ranking' }}">
+    <!-- 筛选器 -->
+    <view class="filter-bar">
+      <view
+        class="filter-item {{ currentFilter === 'all' ? 'active' : '' }}"
+        bindtap="handleFilterChange"
+        data-filter="all"
+      >
+        全部分类
+      </view>
+      <view
+        wx:for="{{ systemCategoryList }}"
+        wx:key="_id"
+        class="filter-item {{ currentFilter === item._id ? 'active' : '' }}"
+        bindtap="handleFilterChange"
+        data-filter="{{ item._id }}"
+      >
+        {{ item.name }}
+      </view>
+    </view>
+
+    <!-- 库存排行 -->
+    <view class="ranking-section">
+      <view class="section-title">库存排行榜</view>
+      <view class="ranking-list">
+        <view
+          class="ranking-item"
+          wx:for="{{ rankingList }}"
+          wx:key="goodsId"
+          wx:if="{{ index < 10 }}"
+        >
+          <view class="ranking-index ranking-{{ index + 1 }}">{{ index + 1 }}</view>
+          <view class="ranking-content">
+            <view class="ranking-name">{{ item.name }}</view>
+            <view class="ranking-spec">{{ item.spec || '-' }}</view>
+          </view>
+          <view class="ranking-value">{{ item.stock }} {{ item.unit }}</view>
+        </view>
+
+        <view wx:if="{{ !rankingList || rankingList.length === 0 }}" class="empty-container">
+          <t-empty description="暂无排行数据" />
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

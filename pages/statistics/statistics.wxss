@@ -1,0 +1,263 @@
+.container {
+  padding: 24rpx;
+  padding-top: 0;
+  background-color: #F5F7FA;
+  min-height: 100vh;
+}
+
+/* 标签导航 */
+.tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  background-color: #FFFFFF;
+  border-radius: 0 0 16rpx 16rpx;
+  padding: 16rpx 24rpx;
+  margin: 0 -24rpx 24rpx -24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: 28rpx;
+  color: #666666;
+  font-weight: 500;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.tab-item.active {
+  color: #1E40AF;
+  font-weight: 600;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40%;
+  height: 4rpx;
+  background-color: #1E40AF;
+  border-radius: 2rpx;
+}
+
+.tab-content {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 筛选提示 */
+.filter-hint {
+  background-color: #E8F4F8;
+  border-radius: 12rpx;
+  padding: 16rpx 24rpx;
+  margin-bottom: 16rpx;
+  text-align: center;
+}
+
+.filter-hint text {
+  font-size: 24rpx;
+  color: #1E40AF;
+}
+
+.stats-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+  border-radius: 16rpx;
+  padding: 32rpx 24rpx;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-card-title {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-bottom: 12rpx;
+}
+
+.stat-card-value {
+  font-size: 56rpx;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8rpx;
+}
+
+.stat-card-unit {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+.filter-bar {
+  display: flex;
+  background-color: #FFFFFF;
+  border-radius: 12rpx;
+  padding: 8rpx;
+  margin-bottom: 24rpx;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-item {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 16rpx 24rpx;
+  font-size: 26rpx;
+  color: #666666;
+  border-radius: 8rpx;
+  transition: all 0.3s;
+  margin-right: 8rpx;
+}
+
+.filter-item:last-child {
+  margin-right: 0;
+}
+
+.filter-item.active {
+  background-color: #1E40AF;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.chart-section {
+  margin-bottom: 24rpx;
+}
+
+.chart-card {
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.chart-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 24rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #E5E7EB;
+}
+
+.chart-container {
+  position: relative;
+  height: 400rpx;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.empty-chart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999999;
+  font-size: 28rpx;
+}
+
+.ranking-section {
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 16rpx;
+}
+
+.ranking-list {
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 16rpx;
+}
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 16rpx;
+  border-bottom: 1rpx solid #F5F7FA;
+}
+
+.ranking-item:last-child {
+  border-bottom: none;
+}
+
+.ranking-index {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-right: 24rpx;
+  background-color: #999999;
+}
+
+.ranking-1 {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+}
+
+.ranking-2 {
+  background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%);
+}
+
+.ranking-3 {
+  background: linear-gradient(135deg, #CD7F32 0%, #B87333 100%);
+}
+
+.ranking-content {
+  flex: 1;
+}
+
+.ranking-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333333;
+  margin-bottom: 8rpx;
+}
+
+.ranking-spec {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.ranking-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1E40AF;
+}

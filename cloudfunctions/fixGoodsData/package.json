@@ -1,0 +1,9 @@
+{
+  "name": "fixGoodsData",
+  "version": "1.0.0",
+  "description": "修复货物数据中的分类关联",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

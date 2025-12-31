@@ -1,0 +1,127 @@
+<view class="container">
+  <!-- Tab切换 -->
+  <view class="tab-container">
+    <t-tabs value="{{ activeTab }}" bind:change="handleTabChange">
+      <t-tab-panel label="出库操作" value="operate" />
+      <t-tab-panel label="出库记录" value="record" />
+    </t-tabs>
+  </view>
+
+  <!-- 出库操作 -->
+  <view wx:if="{{ activeTab === 'operate' }}" class="operate-panel">
+    <view class="card">
+      <view class="card-title">出库信息</view>
+
+      <view class="form-item">
+        <view class="form-label required">选择货物</view>
+        <view wx:if="{{ goodsOptions.length > 0 }}" class="picker-value" bindtap="showGoodsPicker">
+          {{ selectedGoods ? selectedGoods.name : '请选择货物' }}
+          <text class="picker-icon">▼</text>
+        </view>
+        <view wx:else class="picker-disabled">
+          暂无货物数据
+        </view>
+      </view>
+
+      <view wx:if="{{ selectedGoods }}" class="stock-info">
+        <view class="stock-info-item">
+          <text class="label">当前库存：</text>
+          <text class="value">{{ selectedGoods.stock }} {{ selectedGoods.unit }}</text>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label required">出库数量</view>
+        <t-stepper
+          value="{{ stockNum }}"
+          min="1"
+          max="{{ selectedGoods ? selectedGoods.stock : 9999 }}"
+          bind:change="handleStockNumChange"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">出库日期</view>
+        <view class="picker-value" bindtap="showDatePicker">
+          {{ stockDate }}
+          <text class="picker-icon">▼</text>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">出库备注</view>
+        <t-textarea
+          placeholder="请输入备注信息（选填）"
+          value="{{ remark }}"
+          bind:change="handleRemarkChange"
+          maxlength="100"
+        />
+      </view>
+
+      <t-button
+        theme="primary"
+        size="large"
+        block
+        bindtap="handleOutStock"
+        loading="{{ submitting }}"
+      >
+        确认出库
+      </t-button>
+    </view>
+  </view>
+
+  <!-- 出库记录 -->
+  <view wx:if="{{ activeTab === 'record' }}" class="record-panel">
+    <view class="record-list">
+      <view
+        class="list-item"
+        wx:for="{{ recordList }}"
+        wx:key="recordId"
+      >
+        <view class="list-item-content">
+          <view class="list-item-title">出库 -{{ item.num }}</view>
+          <view class="list-item-subtitle">编号: {{ item.goodsId }}</view>
+          <view class="list-item-subtitle">时间: {{ item.operateTime }}</view>
+          <view wx:if="{{ item.remark }}" class="list-item-remark">备注: {{ item.remark }}</view>
+        </view>
+        <view class="list-item-right">
+          <view class="list-item-value">{{ item.newStock }}</view>
+          <text class="list-item-unit">库存</text>
+        </view>
+      </view>
+
+      <view wx:if="{{ !recordList || recordList.length === 0 }}" class="empty-container">
+        <t-empty description="暂无出库记录" />
+      </view>
+    </view>
+
+    <view wx:if="{{ hasMoreRecords }}" class="load-more" bindtap="loadMoreRecords">
+      <text>加载更多</text>
+    </view>
+  </view>
+</view>
+
+<!-- 货物选择器弹窗 -->
+<t-picker
+  value="{{ goodsPickerValue }}"
+  visible="{{ goodsPickerVisible }}"
+  keys="{{ { label: 'name', value: 'name' } }}"
+  title="选择货物"
+  bind:confirm="handleGoodsConfirm"
+  bind:cancel="handleGoodsPickerClose"
+>
+  <t-picker-item options="{{ goodsOptions }}" />
+</t-picker>
+
+<!-- 日期选择器弹窗 -->
+<t-date-time-picker
+  mode="date"
+  value="{{ stockDate }}"
+  visible="{{ datePickerVisible }}"
+  title="选择日期"
+  bind:change="handleDateConfirm"
+  bind:cancel="handleDatePickerClose"
+/>
+
+
+

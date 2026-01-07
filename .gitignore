@@ -1,6 +1,5 @@
 # Dependencies
 miniprogram_npm/
-node_modules/
 
 # IDE
 .vscode/
